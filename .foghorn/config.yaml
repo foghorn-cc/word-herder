@@ -1,0 +1,5 @@
+name: word-herder
+schemaVersion: 1
+idPadding: 3
+counters:
+  cap: 7
