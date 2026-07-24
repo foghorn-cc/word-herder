@@ -2,4 +2,5 @@ name: word-herder
 schemaVersion: 1
 idPadding: 3
 counters:
+  fea: 2
   cap: 7
