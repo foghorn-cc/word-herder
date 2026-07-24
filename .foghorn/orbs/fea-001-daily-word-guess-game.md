@@ -94,11 +94,13 @@ key-press; system light/dark mode support.
 - [x] Write `packages/engine` Jest unit tests (28 tests, all passing — evaluate/validate/game/stats/share/dateKey)
 - [ ] Set up the Supabase project: word-of-day table (public-read RLS), user profile + stats/streak tables (owner-only RLS), magic-link auth config — **blocked on a Supabase account/project from the user**
 - [ ] Write and run the one-time word-of-day pre-seed script (~1 year of dates) — blocked on the Supabase project above
-- [ ] Scaffold `packages/app` (Expo + React Native): game board UI, on-screen keyboard, word-of-day fetch by local date
-- [ ] Build the web-tier flow: play-only, no auth/stats/paywall code path
-- [ ] Build the native-tier flow: free first puzzle → RevenueCat paywall → magic-link sign-in → stats/streak persistence
-- [ ] Build the share-result feature (emoji grid, spoiler-free) for both tiers — `engine`'s `buildShareText` is ready; needs UI wiring in `app`
-- [ ] Set up the RevenueCat project and the one-time-purchase product in App Store Connect / Google Play Console — **blocked on Apple/Google developer accounts + a RevenueCat account from the user** (per cap-004)
+- [x] Scaffold `packages/app` (Expo + React Native, via `create-expo-app`): game board UI, on-screen keyboard (tap + physical key on web), word-of-day fetch by local date. Web export (`expo export -p web`) builds clean, 218 modules bundled.
+- [x] Build the web-tier flow: play-only, no auth/stats/paywall code path (`App.tsx` branches on `Platform.OS === 'web'`)
+- [x] Build the native-tier flow: free first puzzle → paywall → purchase → full access, against a `Backend` interface (`src/backend/`) with a temporary in-memory stub standing in for Supabase/RevenueCat until those accounts exist — swapping the stub for the real implementation shouldn't require touching any screen/component
+- [x] Build the share-result feature (emoji grid, spoiler-free) for both tiers — `ShareButton` component using `engine`'s `buildShareText`, copies to clipboard via `expo-clipboard`
+- [ ] Set up the RevenueCat project and the one-time-purchase product in App Store Connect / Google Play Console — **blocked on Apple/Google developer accounts + a RevenueCat account from the user** (per cap-004); `backend.purchase()` is the seam that will call it
+- [ ] Replace `src/backend/stub.ts` with a real Supabase/RevenueCat-backed implementation of the `Backend` interface once those accounts exist
+- [ ] Build a stats/streak history screen (currently: results are recorded via `backend.recordGameResult` but there's no UI to view past stats yet)
 - [x] Wire the Jest test step into the existing CI workflow (`.github/workflows/ci.yml`)
 - [ ] Move to review: `orb move fea-001 in-review`
 
