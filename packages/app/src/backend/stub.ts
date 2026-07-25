@@ -51,4 +51,8 @@ export const stubBackend: Backend = {
   async recordGameResult(entry) {
     history.push(entry);
   },
+
+  async resetStats() {
+    history.length = 0;
+  },
 };

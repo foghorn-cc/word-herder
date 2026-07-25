@@ -23,4 +23,5 @@ export interface Backend {
   /** Native only, and only once entitled — stats/streaks are account-gated. */
   getStatsHistory(): Promise<GameHistoryEntry[]>;
   recordGameResult(entry: GameHistoryEntry): Promise<void>;
+  resetStats(): Promise<void>;
 }

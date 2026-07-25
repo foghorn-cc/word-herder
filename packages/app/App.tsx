@@ -5,13 +5,18 @@ import { GameState, todayKey } from '@word-herder/engine';
 import { backend, EntitlementStatus } from './src/backend';
 import { GameScreen } from './src/screens/GameScreen';
 import { PaywallScreen } from './src/screens/PaywallScreen';
+import { StatsScreen } from './src/screens/StatsScreen';
 
 const isWeb = Platform.OS === 'web';
 
+/**
+ * Toggle extra features on web for dev/debug. Set to false before release
+ * to keep the web tier play-only (no stats/paywall flow).
+ */
+const ENABLE_WEB_EXTRA = true;
+
 export default function App() {
-  // Web has no accounts/purchase path at all — per cap-002, it's always
-  // free and play-only, so we skip the entitlement dance entirely.
-  if (isWeb) {
+  if (isWeb && !ENABLE_WEB_EXTRA) {
     return (
       <View style={styles.container}>
         <GameScreen />
@@ -26,8 +31,14 @@ function NativeApp() {
   const [entitlement, setEntitlement] = useState<EntitlementStatus | null>(null);
   const [hasPlayedFree, setHasPlayedFree] = useState<boolean | null>(null);
   const [justFinishedFree, setJustFinishedFree] = useState(false);
+  const [showStats, setShowStats] = useState(false);
 
   useEffect(() => {
+    if (isWeb) {
+      setEntitlement('unlocked');
+      setHasPlayedFree(false);
+      return;
+    }
     Promise.all([backend.getEntitlementStatus(), backend.hasPlayedFreePuzzle()]).then(
       ([entitlementStatus, playedFree]) => {
         setEntitlement(entitlementStatus);
@@ -65,12 +76,14 @@ function NativeApp() {
 
   return (
     <View style={styles.container}>
-      {entitlement === 'unlocked' ? (
-        <GameScreen onGameFinished={handleUnlockedGameFinished} />
+      {showStats ? (
+        <StatsScreen onBack={() => setShowStats(false)} />
+      ) : entitlement === 'unlocked' ? (
+        <GameScreen onGameFinished={handleUnlockedGameFinished} onOpenStats={() => setShowStats(true)} />
       ) : showPaywall ? (
         <PaywallScreen onPurchased={handlePurchased} />
       ) : (
-        <GameScreen onGameFinished={handleFreeGameFinished} />
+        <GameScreen onGameFinished={handleFreeGameFinished} onOpenStats={() => setShowStats(true)} />
       )}
       <StatusBar style="light" />
     </View>

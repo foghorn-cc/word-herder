@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   GameState,
   WORD_LENGTH,
@@ -15,9 +15,10 @@ import { ShareButton } from '../components/ShareButton';
 export interface GameScreenProps {
   /** Called once when the puzzle resolves (won or lost) — not on every render. */
   onGameFinished?: (game: GameState) => void;
+  onOpenStats?: () => void;
 }
 
-export function GameScreen({ onGameFinished }: GameScreenProps) {
+export function GameScreen({ onGameFinished, onOpenStats }: GameScreenProps) {
   const [game, setGame] = useState<GameState | null>(null);
   const [currentGuess, setCurrentGuess] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -80,6 +81,12 @@ export function GameScreen({ onGameFinished }: GameScreenProps) {
 
   return (
     <View style={styles.container}>
+      <View style={styles.topBar}>
+        <Text style={styles.topTitle}>word-herder</Text>
+        <Pressable onPress={onOpenStats}>
+          <Text style={styles.topAction}>Stats</Text>
+        </Pressable>
+      </View>
       <GameBoard guesses={game.guesses} currentGuess={currentGuess} />
       {message && <Text style={styles.message}>{message}</Text>}
       {finished ? (
@@ -104,4 +111,16 @@ const styles = StyleSheet.create({
   message: { color: '#ffffff', marginBottom: 8, fontWeight: '600' },
   resultBanner: { alignItems: 'center', marginTop: 16 },
   resultText: { color: '#ffffff', fontSize: 18, fontWeight: 'bold', textAlign: 'center', paddingHorizontal: 24 },
+  topBar: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#3a3a3c',
+  },
+  topTitle: { color: '#ffffff', fontSize: 18, fontWeight: '700' },
+  topAction: { color: '#d7dadc', fontSize: 16, fontWeight: '600' },
 });
