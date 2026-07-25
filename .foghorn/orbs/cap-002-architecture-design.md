@@ -30,9 +30,11 @@ history:
   fetched as plain data from the backend. Unchanged by platform or purchase
   status.
 - **`app`** — one React Native + Expo codebase, branching by platform:
-  - **Web build:** free, play-only. No auth, no stats, no purchase code
+  - **Web build:** free, play-only by default. No auth, no stats, no purchase code
     path — just `engine` + the word-of-day fetch. A discovery/funnel
-    surface, not the flagship product.
+    surface, not the flagship product. A `ENABLE_WEB_EXTRA` flag in `App.tsx`
+    temporarily gates the full app shell including stats/navigation on web for
+    dev/debug; it must be set to `false` before release.
   - **iOS/Android builds:** free to download; gated behind a one-time
     in-app purchase (via RevenueCat). Once unlocked: full `engine` gameplay
     plus Supabase-backed accounts, cross-device stats/streaks.
