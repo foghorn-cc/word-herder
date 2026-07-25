@@ -40,7 +40,9 @@ device date — the client queries Supabase for that date's word. No
 server-side timezone handling needed.
 
 **Web tier (free):** play today's puzzle, on-screen keyboard (tap or
-physical key), no account, no stats persisted. Share result available.
+physical key), no account, no stats persisted by default. Share result available.
+A `ENABLE_WEB_EXTRA` flag in `App.tsx` gates the full app shell including
+stats/navigation on web for dev/debug; it must be set to `false` before release.
 
 **App tier (paid, iOS/Android):** first launch plays one full puzzle free —
 no account required, same experience as web. After finishing that puzzle
@@ -100,7 +102,10 @@ key-press; system light/dark mode support.
 - [x] Build the share-result feature (emoji grid, spoiler-free) for both tiers — `ShareButton` component using `engine`'s `buildShareText`, copies to clipboard via `expo-clipboard`
 - [ ] Set up the RevenueCat project and the one-time-purchase product in App Store Connect / Google Play Console — **blocked on Apple/Google developer accounts + a RevenueCat account from the user** (per cap-004); `backend.purchase()` is the seam that will call it
 - [ ] Replace `src/backend/stub.ts` with a real Supabase/RevenueCat-backed implementation of the `Backend` interface once those accounts exist
-- [ ] Build a stats/streak history screen (currently: results are recorded via `backend.recordGameResult` but there's no UI to view past stats yet)
+- [x] Build a stats/streak history screen (`StatsScreen`) with summary cards, guess distribution, and game history list; wired into `App.tsx` via a top-bar Stats button on both web and native
+- [x] Add `resetStats()` to the `Backend` interface and stub for clearing history
+- [x] Add `onOpenStats` navigation prop to `GameScreen` and top bar with title + Stats action
+- [x] Extend `App.tsx` so web also uses the full app shell when `ENABLE_WEB_EXTRA = true`; shortcut skips backend entitlement checks on web
 - [x] Wire the Jest test step into the existing CI workflow (`.github/workflows/ci.yml`)
 - [ ] Move to review: `orb move fea-001 in-review`
 
