@@ -42,30 +42,143 @@ something here._
   streaks across iOS, Android, and web. The compendium *is* the product: the
   value is in having a trusted, well-crafted home for word games, not any
   single game alone.
-- **Current horizon (v0.0.1 → v1.0.0):**
-  - [ ] Stand up the project's foundations (v0.0.1) — roadmap, architecture,
-        stack, process, quality and security baselines agreed.
-  - [ ] Ship v1.0.0: a single strong game — a Wordle-style daily word-guess
-        game — as a **combined launch across web, iOS, and Android**:
-        - **Web:** free, play-only, no accounts/stats — a discovery/funnel
-          surface, not the flagship product.
-        - **iOS/Android:** the paid product. Free to download; a one-time
-          in-app purchase unlocks full access (accounts, cross-device
-          stats, streaks). This is where v1.0.0's revenue and its
-          account/stats foundation both live.
-- **Beyond v1.0.0** (backlog direction, not milestones yet):
-  - Expand the compendium with additional games (e.g. word search, anagram
-    scramble) reusing the same account/stats foundation and app purchase.
-    Whether new games are bundled into the existing purchase or sold
-    separately is an open question, revisited once a second game exists.
+
 - **Milestones / releases:**
+
   | Milestone | Target date | Status |
   |---|---|---|
-  | v0.0.1 — Stand-up the new project | none (hobby-paced) | in progress |
-  | v1.0.0 — Initial MVP release: combined web (free) + iOS/Android (paid, one-time IAP) launch | none (hobby-paced) | planned |
+  | v0.0.1 — Stand-up the new project | none (hobby-paced) | delivered |
+  | v1.0.0 — Initial MVP: daily word-guess game, combined web (free) + iOS/Android (paid, one-time IAP) | none (hobby-paced) | in progress |
+  | v1.1.0 — Game framework: abstract game interface + game registry in `engine`/`app`, selector UI | none (hobby-paced) | planned |
+  | v1.2.0 — Second game + compendium hub: word-search game + home hub listing all games with cross-game stats | none (hobby-paced) | planned |
+  | v2.0.0 — Social layer: friends, challenges/head-to-head, public leaderboards | none (hobby-paced) | planned |
+  | v2.1.0 — Achievements: cross-game badges, mastery tracking | none (hobby-paced) | planned |
+  | v3.0.0 — Pricing model revisit: decide bundling vs. separate game pricing once 2+ games exist | none (hobby-paced) | planned |
+
 - **How we measure progress:** no calendar targets — progress is the Foghorn
   release/orb checklist itself. A milestone is "done" when its allocated orbs
   are `done`, not by a date.
+
+- **Release philosophy:** ship one clean vertical slice at a time. Each
+  release should leave the codebase in a state where the next release can
+  start without cleanup — no "we'll refactor it in vNext" tech debt carried
+  across launches.
+
+#### v0.0.1 — Project foundations (delivered)
+
+Agree the project's shape: roadmap, architecture, stack, process, quality,
+and security baselines. No playable product; the output is a shared
+handbook and a working repo.
+
+#### v1.0.0 — Initial MVP: daily word-guess game (in progress)
+
+The first real product release. A single strong game — Wordle-style daily
+word-guess — launched **combined across web, iOS, and Android**:
+
+- **Web:** free, play-only, no accounts/stats — a discovery/funnel surface,
+  not the flagship product.
+- **iOS/Android:** the paid product. Free to download; a one-time in-app
+  purchase unlocks full access (accounts, cross-device stats, streaks).
+  This is where v1.0.0's revenue and its account/stats foundation both live.
+
+Game scope for v1.0.0:
+- Standard Wordle mechanic: 5-letter word, 6 tries, per-letter feedback
+  (correct position / present-wrong-position / absent).
+- ~2,300-word curated answer list + ~10,000-word valid-guess dictionary,
+  bundled in `engine`.
+- One-time pre-seeded word-of-day table in Supabase (no running job).
+- Client-side local-midnight reset.
+- Share result (spoiler-free emoji grid) after every puzzle.
+- Stats/streak screen: games played, win %, current streak, max streak,
+  guess distribution, game history list with reset.
+- Purchase flow: first puzzle free, then RevenueCat one-time IAP paywall;
+  purchase unlocks magic-link sign-in and persistent stats.
+
+#### v1.1.0 — Game framework (planned)
+
+Build the plumbing so new games can be added without rewriting the app
+shell or the stats layer. v1.0.0 hard-codes one game; v1.1.0 makes that
+generic.
+
+Scope:
+- Abstract `Game` interface in `engine` with common contracts: start(),
+  submitGuess(), getState(), getShareText(), getStats().
+- Game registry in `app`: register available games, load active game by id,
+  resolve entitlements per game if/when games diverge on purchase status.
+- Home hub / game selector UI: card or list of available games with "Play"
+  and (for paid) lock states.
+- Cross-game stats scaffold: the stats screen from v1.0.0 becomes a
+  per-game view, with a summary aggregation layer ready for v2.0.0's
+  cross-game display.
+
+Out of scope for v1.1.0: the second game itself (that's v1.2.0).
+
+#### v1.2.0 — Second game + compendium hub (planned)
+
+Ship a second, fundamentally different game to validate the framework and
+start making the compendium real.
+
+Game: **word search** — a grid-based word-finding puzzle (find and swipe
+hidden words in a letter grid). Mechanically distinct from word-guess:
+spatial/visual rather than deductive, different input model, different
+session shape (no daily word, multiple puzzles per session).
+
+Scope:
+- `engine` word-search module: grid generation, word placement, swipe/tap
+  selection validation, win detection, puzzle state.
+- `app` word-search screen: grid render, selection feedback, hint system
+  (optional), completion state.
+- Compendium hub: replace the v1.0.0 single-game entry point with a
+  home screen listing all available games with play counts, last-played
+  dates, and quick-launch.
+- Cross-game stats: aggregate games played, total wins, combined streak
+  across both games — the "unified account" promise starts feeling real.
+
+Open question (revisit at v1.2.0 scope time): does the word-search game
+require its own purchase unlock, or is it included in the existing
+one-time IAP? Tentative answer: included — the compendium value is in
+having multiple games under one purchase. Revisit if revenue data suggests
+otherwise.
+
+#### v2.0.0 — Social layer (planned)
+
+Make word-herder something you do with friends, not just alone.
+
+Scope:
+- Friends list: find/request/accept, see friends' recent results and
+  streaks (respecting privacy settings).
+- Challenges: send a friend a specific puzzle (today's word-guess, a
+  hand-picked word-search) and compare results when both finish.
+- Public leaderboards: per-game and aggregate rankings (optional opt-in),
+  refreshed daily for word-guess and per-puzzle for word-search.
+
+Out of scope: real-time multiplayer, chat, or any social feature not
+directly tied to comparing word-game results.
+
+#### v2.1.0 — Achievements (planned)
+
+Track mastery across the compendium.
+
+Scope:
+- Per-game badges: first win, perfect game (word-guess), speed runs,
+  puzzle completions (word-search).
+- Cross-game milestones: "played every game", "10 wins across compendium",
+  "7-day streak on any game".
+- Achievement display in stats screen, shareable.
+
+#### v3.0.0 — Pricing model revisit (planned)
+
+Once 2+ games exist and there's real usage data, revisit the monetization
+question that's deliberately deferred from v1.0.0:
+
+- Keep the existing one-time IAP covering all current and future games
+  (the "compendium pass" model)?
+- Introduce a subscription tier alongside the one-time purchase?
+- Sell new games individually as separate IAPs?
+
+Decision will be data-driven: look at attach rate, willingness-to-pay
+signals, and how the second game's launch affects the existing user base
+before choosing.
 
 ---
 
